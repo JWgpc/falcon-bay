@@ -168,6 +168,26 @@ poly([-5,5,0,-6,5,5,0,2],green)
 for(let u of units){let v=u.m.position.clone().sub(p).applyAxisAngle(new V(0,1,0),-yaw);let k=61/Math.max(900,Math.hypot(v.x,v.z));circle(v.x*k,v.z*k,3.8,'#ff6548','#ffe6c8')}
 circle(5,9,2.4,'#76e1ff');text('RDR',-51,-60,10,green);text('900 M',45,60,10,green)
 g.restore()}
+function drawLaunch(){
+const x=innerWidth/2,y=innerHeight/2,k=Math.min(1.32,innerWidth/370,innerHeight/410)
+g.save()
+rect(0,0,innerWidth,innerHeight,'rgba(2,12,22,.38)')
+g.translate(x,y);g.scale(k,k)
+g.shadowColor='#021220cc';g.shadowBlur=22
+box(-151,-114,302,165,19,'#081c2af5')
+g.shadowBlur=0
+text('猎隼 · 海湾拦截',0,-84,24,'#fff')
+text('任务目标   /   拦截 5 架敌机',0,-53,14,'#b9d7e3')
+let fill=g.createLinearGradient(0,-31,0,31)
+fill.addColorStop(0,'#ffdf79');fill.addColorStop(1,'#ffa32d')
+g.shadowColor='#ff982c66';g.shadowBlur=16
+box(-131,-31,262,62,12,fill)
+g.shadowBlur=0;g.strokeStyle='#fff1ab';g.lineWidth=1.6;g.stroke()
+poly([-66,-10,-66,10,-50,0],'#152435')
+text(feed?'进入座舱':'开始游戏',14,0,24,'#101e28')
+g.restore()
+targets.push({x,y,w:262*k,h:62*k,fn:()=>feed?host.enterDetail():play()})
+}
 function hud(t){if(innerWidth<=innerHeight)return portrait();
 let W=innerWidth,H=innerHeight,X=W/2,Y=.395*H,D=H*.69,w=Math.min(W,H*.91),a=Math.min(W*.16,H*.075),edge=Math.min(W*.055,H*.063),wide=W>H
 g.clearRect(0,0,W,H);targets=[]
@@ -212,6 +232,7 @@ let rr=Math.min(w*.152,H*.075),radY=H-rr-(wide?5:13)
 radar(X,radY,rr)
 if(wide){for(let s of [-1,1]){let px=X+s*H*.34;box(px-H*.084,radY-rr,H*.168,rr*2,4,'#071e24');text(s<0?'FUEL':'ENGINE',px,radY-rr*.6,10,white);for(let i=0;i<10;i++)rect(px-H*.07+i*H*.014,radY+5,H*.01,-(i+1)*1.4,i<8?green:amber)}}
 if(!run){
+if(!started&&clock===0)return drawLaunch()
 let width=Math.min(370,W*.93),y=D+H*.153
 if(wide){width=Math.min(W*.43,335);y=H*.52;X=width*.5+22}
 box(X-width/2,y-57,width,119,12,'#071a24f5');text(title,X,y-34,19,white);text(desc,X,y-10,13,'#acc7cf')
@@ -303,6 +324,7 @@ radar(X,ry,53*U)
 let bar=D+117*U
 rect(0,bar,W,2*U,'#020609');rect(0,bar+2*U,W,U,'#364855')
 if(!run){
+if(!started&&clock===0)return drawLaunch()
 let y=bar+30*U
 type(title,X,y,20,white);type(desc,X,y+24*U,12,'#b1c7d4')
 let w=Math.min(W*.83,316*U)
